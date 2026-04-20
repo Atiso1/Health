@@ -1,0 +1,31 @@
+{
+  "fullName": "Nguyễn Văn An",
+  "dateOfBirth": "1990-05-15",
+  "gender": "Nam",
+  "bloodType": "O+",
+  "weight": 72,
+  "height": 175,
+  "address": "123 Đường Lê Lợi, Quận 1, TP.HCM",
+  "idCard": "001090012345",
+  "insuranceId": "DN4010001234567",
+  "medicalHistory": "Tăng huyết áp độ 1, đã điều trị từ 2020",
+  "allergies": "Penicillin, Aspirin",
+  "chronicDiseases": "Tăng huyết áp, Rối loạn lipid máu",
+  "currentMedications": "Amlodipine 5mg (sáng), Atorvastatin 10mg (tối)",
+  "doctorName": "BS. Trần Thị Lan",
+  "doctorPhone": "0283456789",
+  "hospitalName": "Bệnh viện Chợ Rẫy",
+  "notes": "Theo dõi huyết áp định kỳ mỗi 3 tháng. Hạn chế muối, mỡ động vật.",
+  "emergencyContacts": [
+    {
+      "name": "Nguyễn Thị Mẹ",
+      "role": "Mẹ",
+      "phone": "0901234567"
+    },
+    {
+      "name": "Nguyễn Văn Cha",
+      "role": "Cha",
+      "phone": "0907654321"
+    }
+  ]
+}

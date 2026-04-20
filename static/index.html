@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTM E-SMART Health AI</title>
+    <meta name="description" content="Hệ thống giám sát sức khỏe thông minh thời gian thực với AI phân tích nhịp tim và SpO2">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="glow-bg"></div>
+
+    <header>
+        <div class="header-row">
+            <div class="logo">
+                <span class="pulse-dot"></span>
+                DTM E-SMART
+            </div>
+            <button id="profile-btn" class="profile-btn" title="Hồ sơ bệnh lý">
+                <span>🩺</span> Hồ Sơ Bệnh Lý
+            </button>
+        </div>
+        <div class="subtitle">Real-time Pulse Oximeter &amp; AI Analysis</div>
+    </header>
+
+    <main class="dashboard">
+        <!-- Vitals Row -->
+        <div class="cards-row">
+            <div class="glass-card stat-card" id="card-bpm">
+                <div class="card-icon heart-icon">❤️</div>
+                <div class="stat-info">
+                    <div class="stat-label">Heart Rate</div>
+                    <div class="stat-value"><span id="bpm-val">--</span> <span class="unit">bpm</span></div>
+                </div>
+            </div>
+
+            <div class="glass-card stat-card" id="card-spo2">
+                <div class="card-icon lungs-icon">🫁</div>
+                <div class="stat-info">
+                    <div class="stat-label">SpO₂ Level</div>
+                    <div class="stat-value"><span id="spo2-val">--</span> <span class="unit">%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Status Row -->
+        <div class="glass-card status-card" id="status-container">
+            <div class="status-header">
+                <div>AI Health Analysis</div>
+                <div class="status-badge" id="status-badge">WAITING</div>
+            </div>
+            <div class="advice-box">
+                <p id="advice-text">Waiting for data from ESP32 MAX30100 sensor...</p>
+            </div>
+        </div>
+
+        <!-- Chart Row -->
+        <div class="glass-card chart-card">
+            <div class="chart-header">Vital Signs History</div>
+            <div class="canvas-container">
+                <canvas id="historyChart"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <!-- Family Contact Panel -->
+    <div class="family-panel">
+        <div class="family-panel-title">
+            <span>👨‍👩‍👦</span> Liên hệ người thân
+        </div>
+        <div class="family-contact-card">
+            <div class="family-avatar" style="background: linear-gradient(135deg, #f472b6, #ec4899);">👩</div>
+            <div class="family-info">
+                <div class="family-role">Mẹ</div>
+                <div class="family-name" id="fp-mom-name">Nguyễn Thị Mẹ</div>
+                <a href="tel:0901234567" class="family-phone" id="fp-mom-link">
+                    <span class="phone-icon">📞</span> <span id="fp-mom-phone">090 123 4567</span>
+                </a>
+            </div>
+        </div>
+        <div class="family-contact-card">
+            <div class="family-avatar" style="background: linear-gradient(135deg, #60a5fa, #3b82f6);">👨</div>
+            <div class="family-info">
+                <div class="family-role">Cha</div>
+                <div class="family-name" id="fp-dad-name">Nguyễn Văn Cha</div>
+                <a href="tel:0907654321" class="family-phone" id="fp-dad-link">
+                    <span class="phone-icon">📞</span> <span id="fp-dad-phone">090 765 4321</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ MEDICAL PROFILE MODAL ═══════════════════ -->
+    <div class="modal-overlay hidden" id="profile-modal-overlay">
+        <div class="modal-container profile-modal" id="profile-modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span>🩺</span> Hồ Sơ Bệnh Lý
+                </div>
+                <button class="modal-close-btn" id="profile-modal-close">&times;</button>
+            </div>
+
+            <div class="profile-tabs">
+                <button class="tab-btn active" data-tab="personal">👤 Cá nhân</button>
+                <button class="tab-btn" data-tab="medical">🏥 Bệnh lý</button>
+                <button class="tab-btn" data-tab="contacts">📞 Liên hệ</button>
+            </div>
+
+            <div class="profile-content">
+                <!-- TAB 1: Personal Info -->
+                <div class="tab-panel active" id="tab-personal">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Họ và tên</label>
+                            <input type="text" id="p-fullName" class="form-input" placeholder="Nhập họ và tên">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày sinh</label>
+                            <input type="date" id="p-dateOfBirth" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Giới tính</label>
+                            <select id="p-gender" class="form-input">
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Nhóm máu</label>
+                            <select id="p-bloodType" class="form-input">
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cân nặng (kg)</label>
+                            <input type="number" id="p-weight" class="form-input" placeholder="68">
+                        </div>
+                        <div class="form-group">
+                            <label>Chiều cao (cm)</label>
+                            <input type="number" id="p-height" class="form-input" placeholder="172">
+                        </div>
+                        <div class="form-group full-width bmi-display">
+                            <label>BMI</label>
+                            <div class="bmi-card" id="bmi-display">
+                                <span class="bmi-value" id="bmi-val-display">--</span>
+                                <span class="bmi-label" id="bmi-category">Nhập chiều cao & cân nặng</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>CCCD / CMND</label>
+                            <input type="text" id="p-idCard" class="form-input" placeholder="001090012345">
+                        </div>
+                        <div class="form-group">
+                            <label>Mã thẻ BHYT</label>
+                            <input type="text" id="p-insuranceId" class="form-input" placeholder="DN4010001234567">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Địa chỉ</label>
+                            <input type="text" id="p-address" class="form-input" placeholder="123 Đường ABC, Quận XYZ">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Medical History -->
+                <div class="tab-panel" id="tab-medical">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Tiền sử bệnh</label>
+                            <textarea id="p-medicalHistory" class="form-input form-textarea" rows="3" placeholder="VD: Tăng huyết áp từ năm 2020..."></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>⚠️ Dị ứng</label>
+                            <input type="text" id="p-allergies" class="form-input allergy-input" placeholder="VD: Penicillin, Aspirin, Hải sản">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Bệnh mãn tính / bệnh nền</label>
+                            <input type="text" id="p-chronicDiseases" class="form-input" placeholder="VD: Tiểu đường type 2, Tim mạch...">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>💊 Thuốc đang dùng</label>
+                            <textarea id="p-currentMedications" class="form-input form-textarea" rows="3" placeholder="VD: Metformin 500mg (sáng & tối), Amlodipine 5mg (sáng)"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Bác sĩ phụ trách</label>
+                            <input type="text" id="p-doctorName" class="form-input" placeholder="BS. Trần Thị Lan">
+                        </div>
+                        <div class="form-group">
+                            <label>SĐT bác sĩ</label>
+                            <input type="tel" id="p-doctorPhone" class="form-input" placeholder="0283456789">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Bệnh viện / Phòng khám</label>
+                            <input type="text" id="p-hospitalName" class="form-input" placeholder="Bệnh viện Chợ Rẫy">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>📝 Ghi chú thêm</label>
+                            <textarea id="p-notes" class="form-input form-textarea" rows="3" placeholder="Ghi chú về chế độ ăn, tập luyện, các lưu ý đặc biệt..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Emergency Contacts -->
+                <div class="tab-panel" id="tab-contacts">
+                    <div id="emergency-contacts-list" class="contacts-list">
+                        <!-- Dynamically rendered -->
+                    </div>
+                    <button class="add-contact-btn" id="add-contact-btn">
+                        <span>➕</span> Thêm liên hệ
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancel" id="profile-cancel-btn">Hủy</button>
+                <button class="btn-save" id="profile-save-btn">
+                    <span>💾</span> Lưu hồ sơ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════ EMERGENCY ALERT MODAL ═══════════════════ -->
+    <div class="emergency-overlay hidden" id="emergency-overlay">
+        <div class="emergency-modal" id="emergency-modal">
+            <div class="emergency-pulse-ring"></div>
+            <div class="emergency-icon">🚨</div>
+            <div class="emergency-title">CẢNH BÁO SỨC KHỎE</div>
+            <div class="emergency-subtitle" id="emergency-subtitle">Phát hiện chỉ số bất thường</div>
+
+            <div class="emergency-vitals">
+                <div class="emergency-vital-card">
+                    <div class="ev-icon">❤️</div>
+                    <div class="ev-value" id="em-bpm">--</div>
+                    <div class="ev-label">BPM</div>
+                </div>
+                <div class="emergency-vital-card">
+                    <div class="ev-icon">🫁</div>
+                    <div class="ev-value" id="em-spo2">--%</div>
+                    <div class="ev-label">SpO₂</div>
+                </div>
+            </div>
+
+            <div class="emergency-advice" id="emergency-advice">
+                Hệ thống AI phát hiện chỉ số sức khỏe cần chú ý.
+            </div>
+
+            <div class="emergency-actions" id="emergency-actions">
+                <!-- Populated by JS from profile -->
+            </div>
+
+            <div class="emergency-extra-actions">
+                <a href="tel:115" class="btn-emergency-ambulance" id="btn-ambulance">
+                    🚑 Gọi Cấp Cứu 115
+                </a>
+            </div>
+
+            <button class="btn-dismiss" id="emergency-dismiss">
+                ✅ Tôi ổn, bỏ qua
+            </button>
+            <div class="dismiss-countdown" id="dismiss-countdown"></div>
+        </div>
+    </div>
+
+    <!-- Chat Widget -->
+    <div class="chat-wrapper">
+        <button id="chat-toggle" class="chat-toggle" aria-label="Open Chat">
+            <span class="chat-icon">💬</span>
+        </button>
+        
+        <div id="chat-window" class="chat-window glass-card hidden">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <span class="pulse-dot"></span>
+                    E-SMART Assistant
+                </div>
+                <button id="chat-close" class="chat-close-btn">&times;</button>
+            </div>
+            
+            <div id="chat-messages" class="chat-messages">
+                <div class="message ai-message">
+                    Xin chào! Tôi là trợ lý AI. Tôi có thể giúp gì cho bạn về các chỉ số sức khỏe hôm nay?
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Hỏi AI về sức khỏe..." autocomplete="off"/>
+                <button id="chat-send" class="chat-send-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+</html>
